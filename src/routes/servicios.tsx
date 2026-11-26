@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/SiteHeader";
 import { categoriesFromOdoo, priceLabel } from "@/lib/services";
 import { rd } from "@/lib/nails";
+import { ScanLine } from "lucide-react";
 import { useOdooCatalog } from "@/lib/odoo-catalog";
 import { OdooConnection } from "@/components/OdooConnection";
 
@@ -29,7 +30,14 @@ function Servicios() {
     <div className="min-h-screen">
       <SiteHeader
         back
-        action={<Link to="/estudio" className="inline-block whitespace-nowrap rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-soft transition hover:-translate-y-0.5 sm:px-7 sm:py-3 sm:text-base">Diseña tus uñas ✦</Link>}
+        action={
+          <>
+            <Link to="/escaner" className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-soft transition hover:-translate-y-0.5 sm:px-6 sm:py-3 sm:text-base">
+              <ScanLine className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden /> Comenzar a escanear
+            </Link>
+            <Link to="/estudio" className="inline-block whitespace-nowrap rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground shadow-soft transition hover:-translate-y-0.5 sm:px-6 sm:py-3 sm:text-base">Diseña tus uñas ✦</Link>
+          </>
+        }
       />
       <main className="mx-auto max-w-6xl px-6 pb-16">
         <h1 className="text-5xl text-primary">Servicios y precios</h1>
@@ -39,8 +47,8 @@ function Servicios() {
             <section key={c.title} className="rounded-3xl border bg-card p-6 shadow-soft">
               <h2 className="text-3xl text-primary">{c.title}</h2>
               <ul className="mt-4 divide-y">
-                {c.rows.map((row) => (
-                  <li key={row.name} className="flex items-start justify-between gap-4 py-3">
+                {c.rows.map((row, i) => (
+                  <li key={`${row.name}-${i}`} className="flex items-start justify-between gap-4 py-3">
                     <div className="min-w-0"><p className="font-medium">{row.name}</p>{row.extra && <p className="whitespace-pre-line text-xs text-muted-foreground">{row.extra}</p>}</div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       <span className="rounded-full bg-secondary px-3 py-1 text-sm text-secondary-foreground">{priceLabel(row.price)}</span>

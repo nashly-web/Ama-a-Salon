@@ -30,10 +30,10 @@ function Index() {
           <p className="mt-4 text-lg text-muted-foreground">Diseña las uñas que deseas y descubre cuánto costaría tu próximo set.</p>
           <div className="mt-8 flex flex-col items-start gap-3">
             <Link to="/servicios" className="rounded-full border border-primary px-7 py-3 font-medium text-primary transition hover:bg-secondary">Ver servicios y precios</Link>
-            <Link to="/escaner" className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3 font-medium text-accent-foreground shadow-soft transition hover:-translate-y-0.5">
+            <Link to="/escaner" className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 font-medium text-primary-foreground shadow-soft transition hover:opacity-90">
               <ScanLine className="h-5 w-5" aria-hidden /> Comenzar a escanear
             </Link>
-            <Link to="/estudio" className="rounded-full bg-primary px-7 py-3 font-medium text-primary-foreground shadow-soft transition hover:opacity-90">Comenzar a diseñar ✦</Link>
+            <Link to="/estudio" className="rounded-full bg-accent px-7 py-3 font-medium text-accent-foreground shadow-soft transition hover:-translate-y-0.5">Comenzar a diseñar ✦</Link>
           </div>
         </section>
         <img src={hands} alt="Manos con uñas en tonos pastel" width={1024} height={1024} className="w-full rounded-3xl shadow-soft" />

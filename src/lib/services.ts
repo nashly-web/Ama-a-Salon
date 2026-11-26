@@ -1,8 +1,8 @@
-import { systems, rd, EXTRA_NAIL_PRICE } from "./nails";
+import { systems, rd, EXTRA_NAIL_PRICE, designs, designPerNail, MAX_NAILS } from "./nails";
 import { odooName, odooPrice, type OdooCatalog } from "./odoo-catalog";
 
 // Catálogo oficial del salón (RD$). `list` = precio de lista (antes).
-export type Service = { name: string; price: number | string; list?: number | undefined; extra?: string | undefined; odooCode?: string | undefined; removalCode?: string | undefined; retouchCode?: string | undefined };
+export type Service = { name: string; price: number | string; list?: number | undefined; extra?: string | undefined; odooCode?: string | undefined; removalCode?: string | undefined; retouchCode?: string | undefined; /** Diseño que se cobra por uña: prefijo del texto «por uña» */ perNail?: string | undefined };
 export type Category = { title: string; rows: Service[] };
 
 const r = (retiro?: number, retoque?: number) =>
@@ -59,15 +59,18 @@ export const categories: Category[] = [
     rows: [
       { name: "French media luna gel", price: 300, list: 500, odooCode: "NAIL-032" },
       { name: "French fino recto", price: 200, list: 400, odooCode: "NAIL-033" },
-      { name: "Nailart simple", price: 200, list: 300, odooCode: "NAIL-034" },
-      { name: "Una uña piedra completa", price: 150, odooCode: "NAIL-037" },
+      ...designs
+        .filter((d) => d.note !== "Desde")
+        .map((d) => ({ name: d.name, price: d.price, list: d.list, extra: `Mano completa · ${rd(designPerNail(d.id))} por uña`, odooCode: d.odooCode, perNail: "" })),
       { name: "Efecto espejo", price: 500, odooCode: "NAIL-038" },
       { name: "Stiletto", price: 1000, odooCode: "NAIL-039" },
       { name: "Cristal", price: 700, odooCode: "NAIL-040" },
       { name: "Esmaltado después del acrílico", price: 400, odooCode: "NAIL-041" },
       { name: "Baby Boomer", price: 1300, odooCode: "NAIL-042" },
       { name: "Efectos mano completa", price: 600, extra: "Precio aproximado", odooCode: "NAIL-035" },
-      { name: "Diseños elaborados", price: "Desde RD$ 500", odooCode: "NAIL-036" },
+      ...designs
+        .filter((d) => d.note === "Desde")
+        .map((d) => ({ name: d.name, price: `Desde ${rd(d.price)}`, extra: `Mano completa · desde ${rd(designPerNail(d.id))} por uña`, odooCode: d.odooCode, perNail: "desde " })),
     ],
   },
   { title: "Cabello", rows: [{ name: "Lacios", price: "Consultar" }, { name: "Rizos", price: "Consultar" }, { name: "Pelucas", price: "Consultar" }, { name: "Otros productos", price: "Consultar" }] },
@@ -88,7 +91,8 @@ export function categoriesFromOdoo(catalog: OdooCatalog): Category[] {
         row.retouchCode && odooPrice(catalog, row.retouchCode) != null && `Retoque ${rd(odooPrice(catalog, row.retouchCode)!)}`,
         row.removalCode && odooPrice(catalog, row.removalCode) != null && `Retiro ${rd(odooPrice(catalog, row.removalCode)!)}`,
       ].filter(Boolean).join(" · ");
-      return { ...row, name: odooName(catalog, row.odooCode, row.name), price, list: undefined, extra: extras || (row.extra === "Precio aproximado" ? row.extra : undefined) };
+      const perNail = row.perNail != null ? `Mano completa · ${row.perNail}${rd(Math.round(price / MAX_NAILS))} por uña` : undefined;
+      return { ...row, name: odooName(catalog, row.odooCode, row.name), price, list: undefined, extra: extras || perNail || (row.extra === "Precio aproximado" ? row.extra : undefined) };
     }),
   }));
 

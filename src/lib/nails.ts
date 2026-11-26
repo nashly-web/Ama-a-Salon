@@ -52,7 +52,7 @@ export const finishes: Option[] = [
   { id: "matte", name: "Matte", price: 200, odooCode: "NAIL-044" },
 ];
 
-/** Precio oficial de cada diseño POR UÑA (se multiplica por las uñas que lo llevan) */
+/** Precio habitual de cada diseño en la MANO COMPLETA (10 uñas); cada uña cuesta la décima parte */
 export const designs: Option[] = [
   { id: "sencillo", name: "Nailart simple", price: 200, list: 300, odooCode: "NAIL-034" },
   { id: "piedras", name: "Uña piedra completa", price: 150, odooCode: "NAIL-037" },
@@ -64,15 +64,18 @@ export const designs: Option[] = [
 export const EXTRA_NAIL_PRICE = 100;
 export const MAX_NAILS = 10;
 
-/** Lo que cuesta un diseño en UNA uña: su precio oficial de la lista */
-export const designPerNail = (id: string, catalog?: OdooCatalog) => {
+/** Precio habitual de un diseño en la mano completa (10 uñas); con catálogo, el de Odoo */
+export const designFullPrice = (id: string, catalog?: OdooCatalog) => {
   const design = designs.find((d) => d.id === id);
   if (!design) return 0;
   return catalog ? (odooPrice(catalog, design.odooCode) ?? 0) : design.price;
 };
+/** Lo que cuesta un diseño en UNA uña: el precio habitual (mano completa) dividido entre 10 */
+export const designPerNail = (id: string, catalog?: OdooCatalog) => Math.round(designFullPrice(id, catalog) / MAX_NAILS);
 
-/** Texto del precio de un diseño por uña */
-export const designPriceLabel = (d: Option, catalog?: OdooCatalog) => `${d.note === "Desde" ? "Desde " : ""}${rd(designPerNail(d.id, catalog))} por uña`;
+/** Texto del precio de un diseño: habitual en la mano completa y lo que cuesta en una uña */
+export const designPriceLabel = (d: Option, catalog?: OdooCatalog) =>
+  `${d.note === "Desde" ? "Desde " : ""}${rd(designFullPrice(d.id, catalog))} las 10 uñas · ${rd(designPerNail(d.id, catalog))} por uña`;
 
 export type NailSet = {
   /** Sistemas elegidos: se pueden combinar varios y se suman */
